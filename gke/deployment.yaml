@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: turbodiffusion-batch-worker
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: turbodiffusion
+  template:
+    metadata:
+      labels:
+        app: turbodiffusion
+    spec:
+      containers:
+      - name: worker
+        image: gcr.io/your-project-id/turbodiffusion-v1
+        resources:
+          limits:
+            nvidia.com/gpu: 1
+        env:
+        - name: MODEL_PATH
+          value: "gs://your-bucket/output/turbo-distilled/turbo_model_final.pt"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: turbodiffusion-service
+spec:
+  selector:
+    app: turbodiffusion
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8000
+  type: LoadBalancer
